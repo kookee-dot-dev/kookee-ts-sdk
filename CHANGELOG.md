@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.24.1
+
+No change to this package; released alongside `@kookee/react` 1.24.1.
+
 ## 1.24.0
 
 No change to this package; released alongside `@kookee/react` 1.24.0.
