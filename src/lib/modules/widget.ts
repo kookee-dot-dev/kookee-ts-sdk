@@ -1,5 +1,5 @@
 import type { HttpClient } from '../http-client';
-import type { WidgetBootstrap, WidgetFeedbackInput, WidgetFeedbackReceipt } from '../types';
+import type { SurveyResponseInput, WidgetBootstrap, WidgetFeedbackInput, WidgetFeedbackReceipt } from '../types';
 
 export interface WidgetGetParams {
   locale?: string;
@@ -33,5 +33,13 @@ export class WidgetModule {
    */
   async sendFeedback(input: WidgetFeedbackInput): Promise<WidgetFeedbackReceipt> {
     return this.http.post<WidgetFeedbackReceipt>('/v1/widget/feedback', input);
+  }
+
+  /**
+   * Sends a visitor's answer to an active survey. A repeat from the same visitor within the
+   * survey's repeat window is accepted and stored nothing, so a retry is safe.
+   */
+  async respondToSurvey(surveyId: string, input: SurveyResponseInput): Promise<{ ok: true }> {
+    return this.http.post<{ ok: true }>(`/v1/widget/surveys/${encodeURIComponent(surveyId)}/responses`, input);
   }
 }

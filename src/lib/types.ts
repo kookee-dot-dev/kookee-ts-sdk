@@ -320,6 +320,65 @@ export interface WidgetBootstrap {
   content: WidgetContent | null;
   /** The project's status page, for the banner on Home. Missing from an API older than the field. */
   status?: WidgetStatus;
+  /**
+   * The project's active surveys, in the requested language with the default language for each
+   * missing text. Empty once the owner's plan has used its monthly responses. Missing from an API
+   * older than the field.
+   */
+  surveys?: PublicSurvey[];
+}
+
+/** `scale`: one number from a range the team sets. `emoji`: one of 2 to 5 emoji the team picks, scored by place. `choice`: one of 2 to 6 options. */
+export type SurveyType = 'scale' | 'emoji' | 'choice';
+
+/** Who sees a survey and when. The widget applies these rules in the browser. */
+export interface SurveyTargeting {
+  /** `auto`: shown on matching pages. `manual`: shown only when the site calls `showSurvey(id)`. */
+  trigger: 'auto' | 'manual';
+  /** Path patterns, `*` for any run of characters. Empty `include` matches every page. */
+  include: string[];
+  exclude: string[];
+  /** `identified`: only visitors the site passes a `visitor.id` for. */
+  audience: 'everyone' | 'identified';
+  /** Ask again this many days after an answer or a close; `null` asks once. */
+  repeatAfterDays: number | null;
+}
+
+/** An active survey, as the widget shows it. */
+export interface PublicSurvey {
+  id: string;
+  type: SurveyType;
+  question: string;
+  /** The question that asks for a comment after the pick; `null` sends the pick alone. */
+  followUp: string | null;
+  /**
+   * The range of a `scale` survey (from 0 or 1 to at most 10) with the labels under its two ends,
+   * and 1 to the emoji count with no labels for `emoji`; `null` for a `choice` survey. A label may be `null`.
+   */
+  scale: { min: number; max: number; minLabel: string | null; maxLabel: string | null } | null;
+  /** The 2 to 5 emoji of an `emoji` survey, from the worst to the best; a pick sends its place, from 1. `null` for the other types. */
+  emojis: string[] | null;
+  /** The options of a `choice` survey; `null` for the other types. */
+  choices: { id: string; label: string }[] | null;
+  targeting: SurveyTargeting;
+}
+
+/** A visitor's answer to a survey: exactly one of `score` and `choiceId`. */
+export interface SurveyResponseInput {
+  /** A number within the survey's `scale`. */
+  score?: number;
+  choiceId?: string;
+  /** Up to 2,000 characters. */
+  comment?: string;
+  /** Required: one response per visitor counts within the survey's repeat window. */
+  visitorId: string;
+  /** For the team to follow up. Not verified. */
+  name?: string;
+  email?: string;
+  /** The page the answer was sent from; `http:` or `https:`. */
+  pageUrl?: string;
+  /** The visitor's language; the server matches it to the project's languages. */
+  locale: string;
 }
 
 /** An active incident or a maintenance in progress, as the widget's Home banner shows it. */

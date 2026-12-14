@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.25.0
+
+### Added
+
+- **Surveys in `widget.get()`.** `surveys` lists the project's active surveys, with their texts in
+  the requested language. Each has its `type` (`scale`, `emoji` or `choice`), its question and
+  follow-up, its scale, emoji or options, and its `targeting`: the trigger, the page rules, the
+  audience and the repeat window. The list is empty once the owner's plan has used its monthly
+  responses.
+- **`widget.respondToSurvey(surveyId, input)`** sends a visitor's answer: a `score` or a
+  `choiceId`, an optional comment, the required `visitorId` and the `locale`. A repeat from the
+  same visitor within the survey's repeat window stores nothing, so a retry is safe.
+- The types `PublicSurvey`, `SurveyType`, `SurveyTargeting` and `SurveyResponseInput`.
+
 ## 1.24.1
 
 No change to this package; released alongside `@kookee/react` 1.24.1.

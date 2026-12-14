@@ -714,7 +714,7 @@ settings, and the content of its Home and Help tabs. You only need it to build a
 your own.
 
 ```typescript
-const { project, locale, config, content, status } = await kookee.widget.get({ locale: 'fr-CA' });
+const { project, locale, config, content, status, surveys } = await kookee.widget.get({ locale: 'fr-CA' });
 
 locale; // 'fr': the project language the content is in, or the default when it has no match
 config?.tabs; // ['home', 'ask', 'help', 'feedback'] in order, any of them; null when the project has not set the widget up
@@ -726,6 +726,7 @@ content?.announcement; // the newest announcement
 content?.news; // changelog entries, announcements and blog posts, newest first
 content?.articles; // public help articles, most viewed first
 status?.incidents; // active incidents and maintenance in progress, for Home's banner
+surveys; // the active surveys, with their texts in the requested language
 ```
 
 Each of `status.incidents` has its `id`, `title`, `kind`, `impact`, `status` and `url`, its page
@@ -752,6 +753,34 @@ await kookee.widget.sendFeedback({
 It waits for review on the dashboard's Feedback page and is public only once a team member adds
 it to the board. Sending is limited per address and per project: `RATE_LIMIT_EXCEEDED` and
 `WIDGET_FEEDBACK_LIMIT_REACHED` say so.
+
+Each of `surveys` is a question the team asks visitors: `id`, `type` (`scale`, `emoji` or
+`choice`), `question`, `followUp` (the question that asks for a comment, or `null`), `scale`
+(`{ min, max, minLabel, maxLabel }`: the range of a scale survey from 0 or 1 to at most 10 with its
+end labels, and 1 to the emoji count for an emoji survey; `null` for a choice survey), `emojis`
+(the 2 to 5 emoji of an emoji survey, from the worst to the best: a pick sends its place, from 1),
+`choices` (`{ id, label }` for a choice survey) and `targeting`: `trigger` (`auto` on matching pages,
+`manual` when the site's code asks), `include` and `exclude` (path patterns, `*` for any run of
+characters), `audience` (`everyone` or `identified`) and `repeatAfterDays` (`null` asks once).
+The widget of `@kookee/react` applies these rules in the browser. The list is empty once the
+owner's plan has used its monthly responses.
+
+A visitor's answer:
+
+```typescript
+await kookee.widget.respondToSurvey(survey.id, {
+  score: 9, // a number within survey.scale, or choiceId: 'a1b2c3d4e5' for a choice survey
+  comment: 'Setup took two minutes', // optional, up to 2,000 characters
+  visitorId: 'v_123', // required: one response per visitor counts within the repeat window
+  locale: 'en',
+  pageUrl: 'https://example.com/settings', // optional
+});
+```
+
+A repeat from the same visitor within the repeat window is accepted and stores nothing, so a
+retry is safe. `SURVEY_NOT_FOUND` means the survey is no longer active, `SURVEY_RESPONSE_INVALID`
+a score or a choice the survey does not have, and `SURVEY_RESPONSE_LIMIT_REACHED` the plan's
+monthly responses or the project's hourly limit. `RATE_LIMIT_EXCEEDED` limits each address.
 
 ## Cookie Consent
 
