@@ -209,6 +209,8 @@ export type HelpChatStreamChunk =
       type: 'client_tool_call';
       continuation: string;
       calls: HelpChatClientToolCall[];
+      /** Seconds the paused turn waits for the results. Absent before 1.26.0. */
+      expiresIn?: number;
     }
   | {
       type: 'tool_result';

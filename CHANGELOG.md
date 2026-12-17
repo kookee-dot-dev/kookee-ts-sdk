@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.26.0
+
+### Added
+
+- **`expiresIn` on the `client_tool_call` chunk** of `help.chatStream()`: the seconds the paused
+  turn waits for the tool results. An older server sends none.
+
 ## 1.25.0
 
 ### Added
