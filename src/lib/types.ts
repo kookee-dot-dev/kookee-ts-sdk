@@ -132,6 +132,11 @@ export interface HelpChatToolDefinition {
 export interface HelpChatToolResult {
   id: string;
   content: string;
+  /**
+   * A copy of the block the visitor saw for this result, for the conversation view in the
+   * Kookee dashboard. The SDK sends it as it is; `@kookee/react` writes it.
+   */
+  block?: Record<string, unknown>;
 }
 
 export interface HelpChatParams {
@@ -143,6 +148,11 @@ export interface HelpChatParams {
   appContext?: HelpChatAppContext;
   visitor?: HelpChatVisitor;
   tools?: HelpChatToolDefinition[];
+  /**
+   * `block`: the visitor sent this message from a block in the chat (a choice or a form), not by
+   * typing it. The dashboard keeps such messages out of the visitor's questions.
+   */
+  origin?: 'block';
 }
 
 /**

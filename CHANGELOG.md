@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.27.0
+
+### Added
+
+- **`block` on a tool result** (`HelpChatToolResult`): a JSON copy of the block the visitor saw,
+  which the Kookee dashboard shows in the conversation. An older server ignores it.
+- **`origin: 'block'` in `help.chatStream()` params**: the visitor sent the message from a block,
+  not by typing it. The dashboard keeps such messages out of the visitor's questions.
+
 ## 1.26.0
 
 ### Added
