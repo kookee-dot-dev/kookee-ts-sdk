@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.28.0
+
+### Added
+
+- **Forms.** `kookee.forms.get(id, { locale, fresh })` reads a form the team built in Kookee, in
+  one language. A closed form has its texts and no items. `kookee.forms.submit(id, input)` sends
+  a visitor's answers. Invalid values store nothing and resolve with `{ ok: false, errors }`.
+  Reading a form does not count against the monthly API quota.
+- **`evaluateForm(form, values)`** runs the checks the API runs: the values of the shown fields,
+  the hidden items and the errors by field. `isFormSupported(form)` is false when a form uses
+  something this version does not know.
+- `FORM_ERROR_CODES`, `FORM_FIELD_TYPES`, `FORM_OPERATORS`, `FORM_VALUE_LIMITS` and the form
+  types (`PublicForm`, `FormValues`, `FormError` and the rest).
+- The error codes `FORM_NOT_FOUND`, `FORM_CLOSED` and `FORM_SUBMISSION_LIMIT_REACHED`.
+
 ## 1.27.0
 
 ### Added

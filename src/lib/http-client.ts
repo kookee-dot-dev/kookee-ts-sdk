@@ -84,7 +84,8 @@ export class HttpClient {
     return headers;
   }
 
-  async get<T>(path: string, params?: object, signal?: AbortSignal): Promise<T> {
+  /** `cache: 'no-store'` skips the browser's copy of a response the API lets it keep. */
+  async get<T>(path: string, params?: object, signal?: AbortSignal, options?: { cache?: RequestCache }): Promise<T> {
     const url = new URL(`${this.baseUrl}${path}`);
 
     if (params) {
@@ -113,6 +114,7 @@ export class HttpClient {
         method: 'GET',
         headers: this.getHeaders(),
         signal: request.signal,
+        ...(options?.cache ? { cache: options.cache } : {}),
       });
       return await this.handleResponse<T>(response);
     } finally {
@@ -120,8 +122,17 @@ export class HttpClient {
     }
   }
 
-  /** `timeout: false` exempts a request whose answer takes as long as it takes, like a chat reply. */
-  async post<T>(path: string, body?: unknown, signal?: AbortSignal, options?: { timeout?: boolean }): Promise<T> {
+  /**
+   * `timeout: false` exempts a request whose answer takes as long as it takes, like a chat reply.
+   * `accept` keeps an error status whose JSON body it accepts as the answer, such as a form's
+   * 400 with the errors by field.
+   */
+  async post<T>(
+    path: string,
+    body?: unknown,
+    signal?: AbortSignal,
+    options?: { timeout?: boolean; accept?: (status: number, body: unknown) => boolean },
+  ): Promise<T> {
     const request = this.deadline(signal, options?.timeout ?? true);
     try {
       const response = await fetch(`${this.baseUrl}${path}`, {
@@ -130,6 +141,13 @@ export class HttpClient {
         body: body ? JSON.stringify(body) : undefined,
         signal: request.signal,
       });
+      if (!response.ok && options?.accept) {
+        const errorBody: unknown = await response.json().catch(() => null);
+        if (options.accept(response.status, errorBody)) return errorBody as T;
+        const data = errorBody as ApiError | null;
+        const code = data?.code ?? 'UNKNOWN_ERROR';
+        throw new KookeeApiError(code, data?.message ?? `${code} (HTTP ${response.status})`, response.status);
+      }
       return await this.handleResponse<T>(response);
     } finally {
       request.done();

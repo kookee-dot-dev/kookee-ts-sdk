@@ -782,6 +782,69 @@ retry is safe. `SURVEY_NOT_FOUND` means the survey is no longer active, `SURVEY_
 a score or a choice the survey does not have, and `SURVEY_RESPONSE_LIMIT_REACHED` the plan's
 monthly responses or the project's hourly limit. `RATE_LIMIT_EXCEEDED` limits each address.
 
+## Forms
+
+A form the team builds in Kookee: fields, sections whose rows a visitor can repeat, and fields
+that show only when a condition holds. `@kookee/react/forms` renders one (`KookeeForm`, and
+`EntryForms` for the forms inside a post), and `https://kookee.dev/forms/latest.js` renders the
+forms of any page. The methods below are for a form UI of your own.
+
+```typescript
+import { evaluateForm, isFormSupported } from '@kookee/sdk';
+
+const form = await kookee.forms.get('0b8f7a52-3c1e-4d7a-9f2b-6a1d2c3e4f50', { locale: 'de' });
+
+form.status; // 'open' | 'closed': a closed form has its texts and no items
+form.locale; // the project language the texts are in, or the default one
+form.items; // fields and sections, in order
+isFormSupported(form); // false when the form uses something this SDK version does not know
+
+const { values, hidden, errors } = evaluateForm(form, answers);
+// values: the answered, valid values of the shown fields, trimmed
+// hidden: the ids of the items whose condition fails
+// errors: [{ path, code }], the same checks the API runs
+
+const result = await kookee.forms.submit(form.id, {
+  values: answers,
+  locale: form.locale,
+  pageUrl: location.href, // optional: http(s), up to 2,048 characters
+  elapsedMs: Date.now() - shownAt, // the time since the form showed
+});
+if (!result.ok) result.errors; // [{ path, code }]: nothing was stored
+```
+
+`answers` is an object keyed by field id:
+
+- short text, long text, email, phone, URL and date (`YYYY-MM-DD`): a string
+- number: a number, or a string that holds one
+- single choice: an option id
+- multiple choice: a list of option ids
+- checkbox: a boolean
+- a repeating section: a list of rows under the section id, each row an object keyed by field id
+
+A field whose condition fails is dropped, and so is an empty row. An error's `path` is a field
+id, `<sectionId>.<row>.<fieldId>` for a field in a row (`row` is the row's index in `answers`),
+a section id for too few or too many rows, or `form` when all the text answers together pass
+50,000 characters. Its `code` is one of `FORM_ERROR_CODES`: `required`, `tooShort`, `tooLong`,
+`tooSmall`, `tooLarge`, `email`, `url`, `phone`, `date`, `number`, `option`, `tooFew`,
+`tooMany` and `invalid`. `hidden` holds `<sectionId>.<row>.<fieldId>` for a field hidden in one
+row.
+
+The API stores nothing it gets sooner than 2 seconds after the form showed, and nothing with a
+value in `kookee_hp`, the honeypot: give it the value of an input that people never see. Both
+answer `{ ok: true }`, so a bot learns nothing.
+
+A browser keeps a form for 60 seconds. `get(id, { fresh: true })` skips that copy, for a reload
+after an answer named a field the form you have lacks. Refused requests reject with a
+`KookeeApiError`:
+
+- `FORM_NOT_FOUND` (404): no such form, or a draft
+- `FORM_CLOSED` (409): the form takes no answers
+- `FORM_SUBMISSION_LIMIT_REACHED`: the owner's plan used its monthly submissions (403), or the
+  project took too many in the last hour (429)
+- `RATE_LIMIT_EXCEEDED` (429): too many submissions from one address
+- `VALIDATION_ERROR` (400): a body that is not a submission
+
 ## Cookie Consent
 
 The consent widget ships on its own subpath, so it is only bundled if you use it. Categories,
@@ -1367,6 +1430,26 @@ import type {
   IncidentKind,
   IncidentStatus,
   IncidentImpact,
+
+  // Forms
+  PublicForm,
+  PublicFormItem,
+  PublicFormField,
+  PublicFormSection,
+  FormFieldType,
+  FormOption,
+  FormCondition,
+  FormRule,
+  FormOperator,
+  FormValues,
+  FormRowValues,
+  FormFieldValue,
+  FormError,
+  FormErrorCode,
+  FormEvaluation,
+  FormsGetParams,
+  FormSubmitInput,
+  FormSubmitResult,
 
   // Common
   ApiError,

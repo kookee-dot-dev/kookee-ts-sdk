@@ -52,6 +52,7 @@ export {
   type PagesGetByIdParams,
   type PagesGetCommentsParams,
 } from './pages';
+export { FormsModule, type FormsGetParams, type FormSubmitInput, type FormSubmitResult } from './forms';
 export { ProjectModule } from './project';
 export { StatusModule } from './status';
 export { WidgetModule, type WidgetGetParams } from './widget';

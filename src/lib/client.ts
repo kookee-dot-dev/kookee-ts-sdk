@@ -6,6 +6,7 @@ import { ConfigModule } from './modules/config';
 import { EntriesModule } from './modules/entries';
 import { FaqModule } from './modules/faq';
 import { FeedbackModule } from './modules/feedback';
+import { FormsModule } from './modules/forms';
 import { HelpModule } from './modules/help';
 import { PagesModule } from './modules/pages';
 import { ProjectModule } from './modules/project';
@@ -24,6 +25,7 @@ export class Kookee {
   public readonly config: ConfigModule;
   public readonly faq: FaqModule;
   public readonly feedback: FeedbackModule;
+  public readonly forms: FormsModule;
   public readonly help: HelpModule;
   public readonly pages: PagesModule;
   public readonly project: ProjectModule;
@@ -50,6 +52,7 @@ export class Kookee {
     this.config = new ConfigModule(this.http);
     this.faq = new FaqModule(this.entries);
     this.feedback = new FeedbackModule(this.http);
+    this.forms = new FormsModule(this.http);
     this.help = new HelpModule(this.http, this.entries);
     this.pages = new PagesModule(this.entries);
     this.project = new ProjectModule(this.http);
