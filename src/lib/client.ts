@@ -9,6 +9,7 @@ import { FeedbackModule } from './modules/feedback';
 import { FormsModule } from './modules/forms';
 import { HelpModule } from './modules/help';
 import { PagesModule } from './modules/pages';
+import { PollsModule } from './modules/polls';
 import { ProjectModule } from './modules/project';
 import { StatusModule } from './modules/status';
 import { WidgetModule } from './modules/widget';
@@ -28,6 +29,7 @@ export class Kookee {
   public readonly forms: FormsModule;
   public readonly help: HelpModule;
   public readonly pages: PagesModule;
+  public readonly polls: PollsModule;
   public readonly project: ProjectModule;
   public readonly status: StatusModule;
   public readonly widget: WidgetModule;
@@ -55,6 +57,7 @@ export class Kookee {
     this.forms = new FormsModule(this.http);
     this.help = new HelpModule(this.http, this.entries);
     this.pages = new PagesModule(this.entries);
+    this.polls = new PollsModule(this.http);
     this.project = new ProjectModule(this.http);
     this.status = new StatusModule(this.http);
     this.widget = new WidgetModule(this.http);

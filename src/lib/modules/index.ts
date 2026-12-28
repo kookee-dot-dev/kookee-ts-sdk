@@ -53,6 +53,7 @@ export {
   type PagesGetCommentsParams,
 } from './pages';
 export { FormsModule, type FormsGetParams, type FormSubmitInput, type FormSubmitResult } from './forms';
+export { PollsModule, type PollsGetParams, type PollVoteInput, type PollVoteResult } from './polls';
 export { ProjectModule } from './project';
 export { StatusModule } from './status';
 export { WidgetModule, type WidgetGetParams } from './widget';

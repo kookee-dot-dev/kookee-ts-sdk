@@ -372,13 +372,21 @@ export interface PublicSurvey {
   emojis: string[] | null;
   /** The options of a `choice` survey; `null` for the other types. */
   choices: { id: string; label: string }[] | null;
+  /**
+   * How many options one visitor may pick, from 1 to 6; 6 is any number, as a survey has 6 options
+   * at most. Always 1 for the other types.
+   */
+  maxChoices: number;
   targeting: SurveyTargeting;
 }
 
-/** A visitor's answer to a survey: exactly one of `score` and `choiceId`. */
+/** A visitor's answer to a survey: exactly one of `score`, `choiceIds` and `choiceId`. */
 export interface SurveyResponseInput {
   /** A number within the survey's `scale`. */
   score?: number;
+  /** One option, or up to the survey's `maxChoices`. */
+  choiceIds?: string[];
+  /** One option. The same as `choiceIds` with one id. */
   choiceId?: string;
   /** Up to 2,000 characters. */
   comment?: string;
@@ -392,6 +400,45 @@ export interface SurveyResponseInput {
   /** The visitor's language; the server matches it to the project's languages. */
   locale: string;
 }
+
+/** Who sees the results of a poll: readers after they vote, readers once it closed, or the team only. */
+export type PollResultsVisibility = 'afterVote' | 'afterClose' | 'team';
+
+/** The results of one question of a poll. */
+export interface PollResults {
+  /** The people who answered. With several answers per person, the votes of the options add up to more. */
+  votes: number;
+  /** The average of a `scale` question, to one decimal; `null` for the other types. */
+  mean: number | null;
+  /**
+   * One item per option, in the team's order. `key` is the id of a choice, or the place of an emoji
+   * from `'1'`. Empty for a `scale` question.
+   */
+  options: { key: string; votes: number }[];
+}
+
+/** One question of a poll. A pick of `scale` and `emoji` is a `score`, and a pick of `choice` a list of ids. */
+export interface PublicPollQuestion extends Omit<PublicSurvey, 'targeting'> {
+  /** `null` while readers may not see them. Show them only to a reader who answered, or once the poll closed. */
+  results: PollResults | null;
+}
+
+/** A poll of 1 to 5 questions, in one language. */
+export interface PublicPoll {
+  id: string;
+  /** `full`: the poll is open, but the plan's monthly responses are used up, so it takes no new voters. */
+  status: 'open' | 'full' | 'closed';
+  /** When the poll closes or closed; `null` while it has no closing date. */
+  closesAt: string | null;
+  resultsVisibility: PollResultsVisibility;
+  /** The project language the texts are in. */
+  locale: string;
+  /** In the order the team set. */
+  questions: PublicPollQuestion[];
+}
+
+/** An answer to one question of a poll. */
+export type PollAnswer = { score: number } | { choiceIds: string[] };
 
 /** An active incident or a maintenance in progress, as the widget's Home banner shows it. */
 export interface WidgetStatusIncident {

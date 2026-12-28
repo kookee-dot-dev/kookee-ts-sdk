@@ -759,9 +759,10 @@ Each of `surveys` is a question the team asks visitors: `id`, `type` (`scale`, `
 (`{ min, max, minLabel, maxLabel }`: the range of a scale survey from 0 or 1 to at most 10 with its
 end labels, and 1 to the emoji count for an emoji survey; `null` for a choice survey), `emojis`
 (the 2 to 5 emoji of an emoji survey, from the worst to the best: a pick sends its place, from 1),
-`choices` (`{ id, label }` for a choice survey) and `targeting`: `trigger` (`auto` on matching pages,
-`manual` when the site's code asks), `include` and `exclude` (path patterns, `*` for any run of
-characters), `audience` (`everyone` or `identified`) and `repeatAfterDays` (`null` asks once).
+`choices` (`{ id, label }` for a choice survey), `maxChoices` (how many of them a visitor may pick,
+1 to 6) and `targeting`: `trigger` (`auto` on matching pages, `manual` when the site's code asks),
+`include` and `exclude` (path patterns, `*` for any run of characters), `audience` (`everyone` or
+`identified`) and `repeatAfterDays` (`null` asks once).
 The widget of `@kookee/react` applies these rules in the browser. The list is empty once the
 owner's plan has used its monthly responses.
 
@@ -769,7 +770,7 @@ A visitor's answer:
 
 ```typescript
 await kookee.widget.respondToSurvey(survey.id, {
-  score: 9, // a number within survey.scale, or choiceId: 'a1b2c3d4e5' for a choice survey
+  score: 9, // a number within survey.scale, or choiceIds: ['a1b2c3d4e5'] for a choice survey
   comment: 'Setup took two minutes', // optional, up to 2,000 characters
   visitorId: 'v_123', // required: one response per visitor counts within the repeat window
   locale: 'en',
@@ -779,8 +780,9 @@ await kookee.widget.respondToSurvey(survey.id, {
 
 A repeat from the same visitor within the repeat window is accepted and stores nothing, so a
 retry is safe. `SURVEY_NOT_FOUND` means the survey is no longer active, `SURVEY_RESPONSE_INVALID`
-a score or a choice the survey does not have, and `SURVEY_RESPONSE_LIMIT_REACHED` the plan's
-monthly responses or the project's hourly limit. `RATE_LIMIT_EXCEEDED` limits each address.
+a score or a choice the survey does not have, or more choices than `maxChoices`, and
+`SURVEY_RESPONSE_LIMIT_REACHED` the plan's monthly responses or the project's hourly limit.
+`RATE_LIMIT_EXCEEDED` limits each address.
 
 ## Forms
 
@@ -844,6 +846,56 @@ after an answer named a field the form you have lacks. Refused requests reject w
   project took too many in the last hour (429)
 - `RATE_LIMIT_EXCEEDED` (429): too many submissions from one address
 - `VALIDATION_ERROR` (400): a body that is not a submission
+
+## Polls
+
+A poll the team builds in Kookee: one to five questions that a reader answers one after another,
+inside a post or anywhere else. `@kookee/react/forms` renders one (`KookeePoll`, and `EntryForms`
+for the polls inside a post), and `https://kookee.dev/forms/latest.js` renders the polls of any
+page. The methods below are for a poll UI of your own.
+
+```typescript
+const poll = await kookee.polls.get('4c1d0b8e-2f6c-4e8a-9f3b-2a6d5c7e9f10', { locale: 'de' });
+
+poll.status; // 'open' | 'closed' | 'full': a full poll takes no new voters until next month
+poll.closesAt; // when it closes, or null
+poll.resultsVisibility; // 'afterVote' | 'afterClose' | 'team'
+poll.locale; // the project language all the texts are in
+poll.questions; // in order; each has the fields of a survey, without targeting, and its results
+
+const { answer, results } = await kookee.polls.vote(poll.id, {
+  questionId: poll.questions[0].id,
+  choiceIds: ['a1b2c3d4e5'], // up to maxChoices ids, or score: 4 for a scale or an emoji question
+  comment: 'We need it for the sales team', // optional, up to 2,000 characters
+  visitorId: 'v_123', // required: one answer per visitor to each question
+  locale: poll.locale,
+  pageUrl: location.href, // optional
+});
+
+answer; // the stored answer: the first one when this visitor had already answered
+results; // { votes, mean, options: [{ key, votes }] }, or null while readers may not see them
+```
+
+`votes` counts the people who answered, so with several answers per person the votes of the
+options add up to more. An option's `key` is the id of a choice, or the place of an emoji from
+`'1'`. A scale question has no options and a `mean`.
+
+**Show the `results` of a question only after the reader answered it, or once the poll closed.**
+With `resultsVisibility: 'afterVote'` the API sends them with the poll to every reader, and a
+number a reader sees before the vote pulls votes to the leader. While a poll is open, a question
+has no results until 10 people answered it.
+
+Kookee stores the answers and holds each visitor to one, but it does not tell you what this
+visitor answered before. Keep the answers in the browser to skip the questions a returning reader
+has answered. A repeat stores nothing, so a retry is safe. Neither call counts against the monthly
+API quota. Refused requests reject with a `KookeeApiError`:
+
+- `POLL_NOT_FOUND` (404): no such poll
+- `POLL_CLOSED` (409): the poll takes no votes
+- `SURVEY_RESPONSE_INVALID` (400): a question the poll does not have, or an answer that does not
+  fit it. The team may have changed the question: load the poll again
+- `SURVEY_RESPONSE_LIMIT_REACHED` (403): the owner's plan used its monthly responses
+- `RATE_LIMIT_EXCEEDED` (429): too many votes from one address or on one project
 
 ## Cookie Consent
 
@@ -1450,6 +1502,16 @@ import type {
   FormsGetParams,
   FormSubmitInput,
   FormSubmitResult,
+
+  // Polls
+  PublicPoll,
+  PublicPollQuestion,
+  PollResults,
+  PollResultsVisibility,
+  PollAnswer,
+  PollsGetParams,
+  PollVoteInput,
+  PollVoteResult,
 
   // Common
   ApiError,

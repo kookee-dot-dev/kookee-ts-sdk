@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.29.0
+
+### Added
+
+- **Polls.** `kookee.polls.get(id, { locale })` reads a poll of 1 to 5 questions the team built in
+  Kookee, in one language, with the results readers may see. `kookee.polls.vote(id, input)` sends
+  a reader's answer to one question and resolves with the stored answer and the results of that
+  question. A repeat from the same visitor stores nothing. Neither call counts against the
+  monthly API quota.
+- The types `PublicPoll`, `PublicPollQuestion`, `PollResults`, `PollResultsVisibility`,
+  `PollAnswer`, `PollVoteInput` and `PollVoteResult`, and the error codes `POLL_NOT_FOUND` and
+  `POLL_CLOSED`.
+- **Several answers to a survey.** `maxChoices` on `PublicSurvey` says how many options a visitor
+  may pick, and `widget.respondToSurvey()` takes them as `choiceIds`. `choiceId` still works.
+
 ## 1.28.1
 
 No change to this package; released alongside `@kookee/react` 1.28.1.
