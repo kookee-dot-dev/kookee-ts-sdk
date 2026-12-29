@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.30.0
+
+### Added
+
+- `brand` on the answer of `kookee.widget.get()`: the main colour the project set and its `poster`,
+  the ground, the text colour and the colour matrix that prints Kookee's drawings in the project's
+  inks. It is `null` for a project that set no colours, and `poster` is `null` with the pictures
+  off. The types are `WidgetBrand` and `WidgetPoster`.
+- `illustration` on `EntryCategory`, from `kookee.help.categories()`: the name of the drawing that
+  Kookee shows for a help category, or `null`. `icon` is still the emoji.
+
 ## 1.29.0
 
 ### Added

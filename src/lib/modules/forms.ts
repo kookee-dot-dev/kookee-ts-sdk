@@ -18,7 +18,7 @@ export interface FormSubmitInput {
   locale: string;
   /** The page the visitor sent the form from. */
   pageUrl?: string;
-  /** Milliseconds since the form showed. The API stores nothing it gets sooner than 2,000 after. */
+  /** Milliseconds since the form showed. The API marks a submission under 2,000 as possible spam. */
   elapsedMs: number;
   /** The honeypot: the value of an input that people never see. Leave it out or empty. */
   kookee_hp?: string;

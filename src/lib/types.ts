@@ -318,9 +318,32 @@ export interface WidgetFeedbackReceipt {
   createdAt: string;
 }
 
+/** The project's drawings, in the project's own colours. */
+export interface WidgetPoster {
+  /** The ground of a poster, `#rrggbb`. */
+  color: string;
+  /** The text on that ground, `#rrggbb`. */
+  text: string;
+  /**
+   * The 20 numbers of the `feColorMatrix` that recolours Kookee's drawings. The filter needs
+   * `color-interpolation-filters="sRGB"`.
+   */
+  matrix: number[];
+}
+
+/** The project's brand, from its settings. */
+export interface WidgetBrand {
+  /** The main colour, `#rrggbb`. The drawings show only in a widget of this colour. */
+  primary: string;
+  /** `null` when the project switched the drawings off. */
+  poster: WidgetPoster | null;
+}
+
 /** Returned by `GET /v1/widget`. */
 export interface WidgetBootstrap {
   project: { name: string; logoUrl: string | null };
+  /** `null` when the project has not set its colours. Missing from an API older than the field. */
+  brand?: WidgetBrand | null;
   /**
    * The project language the content is in: the requested one when the project has it, else
    * the default. Missing from an API older than the field.
@@ -696,7 +719,14 @@ export interface EntryCategory {
   slug: string;
   name: string;
   description: string | null;
+  /** The emoji the team picked. */
   icon: string | null;
+  /**
+   * The name of the Kookee drawing that stands for the emoji, such as `rocket` for 🚀: the file is
+   * `https://kookee.dev/art/v1/icons/<name>-160.webp`. `null` when no drawing matches the emoji.
+   * Missing from an API older than the field.
+   */
+  illustration?: string | null;
   articleCount: number;
   locale: string;
   /** Shared by the category's translations in other locales. */

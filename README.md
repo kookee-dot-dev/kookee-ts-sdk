@@ -714,7 +714,7 @@ settings, and the content of its Home and Help tabs. You only need it to build a
 your own.
 
 ```typescript
-const { project, locale, config, content, status, surveys } = await kookee.widget.get({ locale: 'fr-CA' });
+const { project, brand, locale, config, content, status, surveys } = await kookee.widget.get({ locale: 'fr-CA' });
 
 locale; // 'fr': the project language the content is in, or the default when it has no match
 config?.tabs; // ['home', 'ask', 'help', 'feedback'] in order, any of them; null when the project has not set the widget up
@@ -722,6 +722,8 @@ config?.links; // [{ label, url }], the project's own links for Home
 config?.homeImageUrl; // an uploaded image for the top of Home, in place of the accent color
 config?.statusBanner; // false when the project turned off Home's incident banner
 project.logoUrl; // the project's logo, set in its settings
+brand?.primary; // the project's main colour, '#rrggbb'; brand is null when the project set none
+brand?.poster; // { color, text, matrix } for Kookee's drawings, null with the pictures off
 content?.announcement; // the newest announcement
 content?.news; // changelog entries, announcements and blog posts, newest first
 content?.articles; // public help articles, most viewed first
@@ -732,6 +734,10 @@ surveys; // the active surveys, with their texts in the requested language
 Each of `status.incidents` has its `id`, `title`, `kind`, `impact`, `status` and `url`, its page
 on the hosted status page (`null` while that page is not public). The whole page is in
 [Status](#status).
+
+`brand.poster` prints Kookee's drawings in the project's colours: `matrix` holds the 20 values of
+an SVG `feColorMatrix` in sRGB, and `color` and `text` are the flat ground of a header and the text
+on it.
 
 The stored texts (`title`, `greeting`, `placeholder`, `suggestions`, `links`) are in one
 language; a multi-language site sets them per page in code. `content` comes only when the
@@ -832,9 +838,10 @@ a section id for too few or too many rows, or `form` when all the text answers t
 `tooMany` and `invalid`. `hidden` holds `<sectionId>.<row>.<fieldId>` for a field hidden in one
 row.
 
-The API stores nothing it gets sooner than 2 seconds after the form showed, and nothing with a
-value in `kookee_hp`, the honeypot: give it the value of an input that people never see. Both
-answer `{ ok: true }`, so a bot learns nothing.
+The API marks a submission as possible spam when it comes sooner than 2 seconds after the form
+showed, or has a value in `kookee_hp`, the honeypot: give it the value of an input that people never
+see. Your team sees it in the dashboard, but it sends no notification or webhook. Both answer
+`{ ok: true }`, so a bot learns nothing.
 
 A browser keeps a form for 60 seconds. `get(id, { fresh: true })` skips that copy, for a reload
 after an answer named a field the form you have lacks. Refused requests reject with a
@@ -1006,7 +1013,7 @@ const translations = await kookee.blog.getTranslationsBySlug('hello-world');
 const germanPost = await kookee.blog.getBySlug('hello-world', { locale: 'de' });
 ```
 
-Categories are per locale too. `help.categories()`, `blog.categories()` and `entries.getCategories()` return the categories of the requested locale, falling back to the default locale per category, and of the default locale when you pass no `locale`. Each `EntryCategory` carries its `locale` and the `translationGroupId` it shares with its translations, so you can map a category across locales.
+Categories are per locale too. `help.categories()`, `blog.categories()` and `entries.getCategories()` return the categories of the requested locale, falling back to the default locale per category, and of the default locale when you pass no `locale`. Each `EntryCategory` carries its `locale` and the `translationGroupId` it shares with its translations, so you can map a category across locales. Its `icon` is an emoji or `null`, and a help category also has `illustration`, the name of the drawing Kookee shows for it (`null` when it has none).
 
 ## Paginated Response
 
