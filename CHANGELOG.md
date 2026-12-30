@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.30.1
+
+No change to this package; released alongside `@kookee/react` 1.30.1.
+
 ## 1.30.0
 
 ### Added
